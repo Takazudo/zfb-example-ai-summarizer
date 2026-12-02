@@ -20,7 +20,7 @@ Worker route backed by a Cloudflare Workers AI binding.
 
 ## Local Development
 
-Requires Node.js 24 or newer. `@takazudo/zfb` 5.0.0 raised `engines.node` from `>=22` to `>=24`, and 8.0.0 keeps that floor.
+Requires Node.js 24 or newer. `@takazudo/zfb` 5.0.0 raised `engines.node` from `>=22` to `>=24`, and 8.1.4 keeps that floor.
 
 Install dependencies with the pnpm version pinned in `package.json`:
 
