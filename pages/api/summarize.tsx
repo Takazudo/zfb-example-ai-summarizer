@@ -20,7 +20,7 @@ export default async function SummarizeApi(): Promise<Response> {
   if (!context) {
     // No Cloudflare request scope: `zfb dev` serves pages from an SSG runtime
     // that has no Worker request at all, so the body can never be read there.
-    // Use `pnpm preview` or `pnpm dev:cf`, which run this route under wrangler.
+    // Use `pnpm preview` or `pnpm dev:cf`, which run this route under the local Worker runtime.
     return json<ErrorBody>(
       { error: "This route needs a Worker runtime. Run `pnpm preview` or `pnpm dev:cf`." },
       503,

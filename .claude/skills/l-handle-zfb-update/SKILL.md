@@ -87,7 +87,7 @@ Flag anything that touches a surface this example uses:
 | zudo-react (`signal`, `computed`, `Show`, `getScope().abortSignal`, `modelValue`, `on:submit`) | `components/summarize-island.tsx` |
 | zudo-wind reset (`owned-v1`) + authored-class scanning | `styles/global.css` (plain authored CSS; one preflight-parity line on `button`) |
 | JSX import source `@takazudo/zfb/zudo-react` | `tsconfig.json` |
-| CLI (`zfb dev/build/preview/check`) | `package.json` scripts, `wrangler.toml` |
+| CLI (`zfb dev/build/preview/check`) | `package.json` scripts, `cloudflare.config.ts` |
 
 Rule: adapt only if this project actually uses the changed feature. Internal zfb
 changes (Rust internals, docs, other frameworks) need no action — note and move on.
@@ -149,7 +149,7 @@ For any bump that touches the island runtime, zudo-react, or the wind reset
 
 `zfb build` / `zfb dev` do not provide the Workers `AI` binding, so the summarize
 route returns its deterministic fallback locally — that is expected. For a
-binding-realistic check, run `pnpm dev:cf` (or `pnpm exec wrangler dev --env ai`)
+local Worker check, run `pnpm dev:cf`; it uses a deterministic fallback without the live AI binding
 after building, per the README.
 
 ## Step 6 — Report

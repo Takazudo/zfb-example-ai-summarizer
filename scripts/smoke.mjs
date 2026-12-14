@@ -3,8 +3,8 @@
 //
 // A deploy can succeed while the site is still unreachable: the custom-domain
 // route is a separate Cloudflare resource from the Worker script, so
-// `wrangler deploy` can upload a perfectly good Worker and still leave
-// zfb-example-ai-summarizer.takazudomodular.com pointing at nothing. Only a
+// `cf deploy` can upload a perfectly good Worker and still leave
+// zfb-example-ai-summarizer.zudolab.dev pointing at nothing. Only a
 // real request over the real hostname can tell the two apart, which is why this
 // runs after deploy instead of being a unit test.
 //
@@ -26,7 +26,7 @@
 // and SMOKE_REQUIRE_LIVE retires it, so an outage can no longer exit 0 through
 // a path meant for a domain that was never set up.
 
-const DEFAULT_URL = "https://zfb-example-ai-summarizer.takazudomodular.com/";
+const DEFAULT_URL = "https://zfb-example-ai-summarizer.zudolab.dev/";
 const EXPECTED_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const BASE_URL = process.argv[2] ?? process.env.SMOKE_URL ?? DEFAULT_URL;
 
