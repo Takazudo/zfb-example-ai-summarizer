@@ -84,8 +84,9 @@ domain cutover and rollback.
 
 ### Post-deploy smoke test
 
-On a real deployment, the CI smoke step requires a valid non-fallback
-model response. Local smoke tests accept the deterministic fallback.
+On a real deployment, CI verifies the homepage and the API validation
+response without calling the model. Local smoke tests verify the deterministic
+fallback. A live model check is an explicit opt-in:
 
 ```sh
 SMOKE_REQUIRE_LIVE=1 SMOKE_REQUIRE_AI=1 node scripts/smoke.mjs

@@ -24,7 +24,9 @@ pnpm exec cf deploy --prebuilt --mode production --dry-run
 
 The preview package intentionally omits the production AI binding.
 `pnpm dev:cf` uses Workerd on loopback and deterministically tests the fallback.
-The post-deploy smoke check requires a valid production model response.
+Post-deploy CI verifies the homepage and the API validation response without
+calling the model. A live summary check is a manual opt-in via
+`SMOKE_REQUIRE_AI=1`.
 
 Rollback: keep the prior version of the same Worker available. Roll back that
 Worker's deployment if needed and verify both the route and the binding. A

@@ -12,7 +12,8 @@
 //   node scripts/smoke.mjs [url]
 //   SMOKE_URL=https://zfb-example-ai-summarizer-ai.takazudo.workers.dev node scripts/smoke.mjs
 //   SMOKE_REQUIRE_LIVE=1 node scripts/smoke.mjs   # no skipping, the site must be up
-//   SMOKE_REQUIRE_AI=1 node scripts/smoke.mjs     # require a real Gemma summary
+//   SMOKE_REQUIRE_AI=1 node scripts/smoke.mjs     # opt in to a real Gemma summary
+//   SMOKE_VALIDATION_ONLY=1 node scripts/smoke.mjs # no model invocation
 //
 // Exit codes:
 //   0  all checks passed, OR the domain is not wired up yet (deliberate skip)
@@ -37,6 +38,8 @@ const BASE_URL = process.argv[2] ?? process.env.SMOKE_URL ?? DEFAULT_URL;
 const REQUIRE_LIVE = /^(1|true|yes|on)$/i.test((process.env.SMOKE_REQUIRE_LIVE ?? "").trim());
 
 const REQUIRE_AI = process.env.SMOKE_REQUIRE_AI === "1";
+const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(new URL(BASE_URL).hostname);
+const VALIDATION_ONLY = !REQUIRE_AI && (!loopback || process.env.SMOKE_VALIDATION_ONLY === "1");
 
 const PAGE_TIMEOUT_MS = 20_000;
 // The summarize route may invoke Workers AI, which is slower than a static hit.
@@ -200,13 +203,21 @@ async function checkSummarize() {
     timeoutMs: API_TIMEOUT_MS,
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ text: SAMPLE_TEXT }),
+    body: JSON.stringify({ text: VALIDATION_ONLY ? "" : SAMPLE_TEXT }),
   });
 
   // fetch downgrades POST to GET when it follows a 301/302, which would surface
   // here as a bare 405 with no hint as to why. Name it instead.
   if (res.redirected) {
     log(`  note request was redirected to ${res.url} — a 3xx turns POST into GET`);
+  }
+
+  if (VALIDATION_ONLY) {
+    if (!assert(!res.redirected && res.status === 400, `summarize rejects empty input without redirect or model call (got ${res.status})`)) return;
+    assert(res.headers.get("cache-control") === "no-store", "summarize errors are not cached");
+    const data = await res.json();
+    assert(data?.error === "Enter text to summarize.", "summarize returns the expected validation error");
+    return;
   }
 
   if (!assert(res.status === 200, `summarize responds 200 (got ${res.status})`)) {
