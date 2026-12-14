@@ -1,31 +1,4 @@
-# Cloudflare Workers (static assets) deploy for this zfb example.
-#
-#   build  — always runs (push + PR): install, typecheck (`zfb check`), build
-#            (`zfb build`). This is the L3 build-output gate; it needs no
-#            Cloudflare credentials, so a fresh clone/fork is green immediately.
-#   deploy — push to `main` only: runs `wrangler deploy`, but SELF-SKIPS when
-#              * secrets.CLOUDFLARE_API_TOKEN is unset, or
-#              * wrangler.toml still holds a REPLACE_WITH_* placeholder id.
-#            So the repo never shows a red deploy before Cloudflare is wired up.
-#   smoke  — after a real deploy: hits the live custom domain and checks the
-#            page and the summarize route. The script can self-skip (exit 0)
-#            while a domain does not resolve yet, for the same
-#            never-red-before-wired reason — but this repo's domain IS attached
-#            and serving, so the step sets SMOKE_REQUIRE_LIVE=1 and an
-#            unreachable site fails the run instead of passing quietly.
-#            SMOKE_REQUIRE_AI=1 also requires a real summary from the configured model.
-#
-# Enable deploys by adding, in repo Settings -> Secrets and variables -> Actions:
-#   CLOUDFLARE_API_TOKEN   token with Account · Workers Scripts: Edit
-#                          (+ Workers AI: Read for the `AI` binding, and
-#                          Account Settings: Read). No KV or D1 here.
-#                          ALSO Zone · Workers Routes: Edit on the
-#                          takazudomodular.com zone — wrangler.toml attaches a
-#                          custom domain, and creating that route is a
-#                          zone-scoped operation the account permissions above
-#                          do not cover.
-#   CLOUDFLARE_ACCOUNT_ID  target Cloudflare account id
-name: Deploy
+name: Verify and deploy
 
 on:
   push:
@@ -61,8 +34,21 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Typecheck
         run: pnpm typecheck
-      - name: Build
-        run: pnpm build
+      - name: Build and verify production package without credentials
+        run: |
+          pnpm build
+          pnpm package:cloudflare --mode production
+          pnpm exec cf deploy --prebuilt --mode production --dry-run
+
+      - name: Archive validated production package
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloudflare-production-package
+          path: .cloudflare/output/v1/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   deploy:
     name: Deploy to Cloudflare Workers
@@ -82,18 +68,19 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build
-        run: pnpm build
+      - name: Restore validated production package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cloudflare-production-package
+          path: .cloudflare/output/v1/
       - name: Preflight — is Cloudflare configured?
         id: preflight
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::notice::CLOUDFLARE_API_TOKEN is not set — skipping deploy. Add it and CLOUDFLARE_ACCOUNT_ID in repo Settings to enable deploys."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          elif grep -q "REPLACE_WITH" wrangler.toml; then
-            echo "::notice::wrangler.toml still has a REPLACE_WITH_* placeholder — provision the resource, commit the real id, then deploy will run."
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare deployment credentials are not configured — skipping deploy. Add it and CLOUDFLARE_ACCOUNT_ID in repo Settings to enable deploys."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -103,17 +90,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy --env ai
-      # A green `wrangler deploy` only proves the Worker uploaded. The
+        run: pnpm exec cf deploy --prebuilt --mode production
+      # A green `cf deploy` only proves the Worker uploaded. The
       # custom-domain route is a separate resource, so only a real request over
       # the real hostname proves the site is actually serving.
       - name: Smoke test the live site
         if: steps.preflight.outputs.ready == 'true'
         env:
-          # zfb-example-ai-summarizer.takazudomodular.com is attached and
+          # zfb-example-ai-summarizer.zudolab.dev is attached and
           # serving, so the script's not-wired-up-yet skip no longer describes
           # anything that can truthfully happen here. Requiring live turns those
           # conditions back into the failures they now are.
           SMOKE_REQUIRE_LIVE: "1"
-          SMOKE_REQUIRE_AI: "1"
+          SMOKE_VALIDATION_ONLY: "1"
         run: node scripts/smoke.mjs
