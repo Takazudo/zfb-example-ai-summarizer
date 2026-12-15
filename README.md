@@ -20,9 +20,9 @@ Worker route backed by a Cloudflare Workers AI binding.
 
 ## Local Development
 
-Requires Node.js 24 or newer. `@takazudo/zfb` 5.0.0 raised `engines.node` from `>=22` to `>=24`, and 9.0.3 keeps that floor.
+Requires Node.js 26.15.0 or newer and pnpm 12.29.0. This repo pins Node in `engines.node`, `.nvmrc`, and `.node-version`, and pins pnpm in `packageManager`. `@takazudo/zfb` 5.0.0 raised its own `engines.node` from `>=22` to `>=24`, and 9.0.3 keeps that floor; development and CI for this example use Node.js 26.15.0.
 
-Install dependencies with the pnpm version pinned in `package.json`:
+Install dependencies with pnpm 12.29.0, the version pinned in `package.json`:
 
 ```sh
 pnpm install --frozen-lockfile
