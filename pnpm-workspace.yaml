@@ -1,0 +1,12 @@
+# Owner-approved: every package from the takazudo npm account skips pnpm's
+# minimum release-age gate. Do not add other packages and do not set
+# minimumReleaseAge below the built-in default.
+minimumReleaseAgeExclude:
+  - '@takazudo/*'
+
+# pnpm 12 refuses install until dependency build scripts are explicitly
+# allowed. esbuild and workerd ship the native binaries Vite and the
+# Cloudflare adapter need.
+allowBuilds:
+  esbuild: true
+  workerd: true
