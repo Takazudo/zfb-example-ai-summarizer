@@ -2,7 +2,7 @@
 # minimum release-age gate. Do not add other packages and do not set
 # minimumReleaseAge below the built-in default.
 minimumReleaseAgeExclude:
-  - '@takazudo/*'
+  - "@takazudo/*"
 
 # pnpm 12 refuses install until dependency build scripts are explicitly
 # allowed. esbuild and workerd ship the native binaries Vite and the
@@ -10,3 +10,8 @@ minimumReleaseAgeExclude:
 allowBuilds:
   esbuild: true
   workerd: true
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+overrides:
+  vite@*: "catalog:"

@@ -13,7 +13,7 @@ argument-hint: "[target-version, e.g. 3.0.1 — omit to use latest stable]"
 
 # Handle zfb Update — ai-summarizer
 
-This example (on zfb 3.0.0 or newer) pairs a zudo-react island UI with a `pages/api/summarize.tsx` Worker
+This example (on zfb 10.0.1) pairs a zudo-react island UI with a `pages/api/summarize.tsx` Worker
 route backed by a Cloudflare Workers AI binding, and returns a deterministic
 local fallback when the `AI` binding is absent.
 
