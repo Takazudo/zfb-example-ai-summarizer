@@ -3,7 +3,7 @@
 A compact zfb app with a zudo-react island UI and a `pages/api/summarize.tsx`
 Worker route backed by a Cloudflare Workers AI binding.
 
-## How it is built (zfb 9)
+## How it is built (zfb 10)
 
 - **UI:** `components/summarize-island.tsx` is a zudo-react island
   (`@takazudo/zfb/zudo-react`). Its setup runs once; state lives in `signal`s,
@@ -17,12 +17,28 @@ Worker route backed by a Cloudflare Workers AI binding.
   classes are used.
 - **JSX:** HTML attribute spellings (`class`, `charset`, `maxlength`), compiled
   with `jsxImportSource: "@takazudo/zfb/zudo-react"`.
+- **Build output:** zfb 10 writes static files under decoded UTF-8 paths. This
+  demo's routes are ASCII, so `dist/index.html` and `dist/404.html` keep the
+  same names.
+- **Preview runtime:** Cloudflare preview still loads Vite through the adapter.
+  This repo pins `vite-plus` 1.11.1 and overrides `vite` to
+  `@voidzero-dev/vite-plus-core@8.4.4001`.
 
 ## Local Development
 
-Requires Node.js 26.15.0 or newer and pnpm 12.29.0. This repo pins Node in `engines.node`, `.nvmrc`, and `.node-version`, and pins pnpm in `packageManager`. `@takazudo/zfb` 5.0.0 raised its own `engines.node` from `>=22` to `>=24`, and 9.0.3 keeps that floor; development and CI for this example use Node.js 26.15.0.
+Requires Node.js 26.13.1 or newer and pnpm 12.26.0. This repo pins Node and
+pnpm in `mise.toml`, pins Node in `engines.node`, and pins pnpm in
+`packageManager`. `@takazudo/zfb` 5.0.0 raised its own `engines.node` from
+`>=22` to `>=24`, and 10.0.1 keeps that floor; development and CI for this
+example use Node.js 26.13.1.
 
-Install dependencies with pnpm 12.29.0, the version pinned in `package.json`:
+Install Node.js 26.13.1 and pnpm 12.26.0 with [mise](https://mise.jdx.dev/):
+
+```sh
+mise install
+```
+
+Install dependencies with pnpm 12.26.0, the version pinned in `package.json`:
 
 ```sh
 pnpm install --frozen-lockfile
