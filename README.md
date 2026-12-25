@@ -29,7 +29,7 @@ Worker route backed by a Cloudflare Workers AI binding.
 Requires Node.js 26.13.1 or newer and pnpm 12.26.0. This repo pins Node and
 pnpm in `mise.toml`, pins Node in `engines.node`, and pins pnpm in
 `packageManager`. `@takazudo/zfb` 5.0.0 raised its own `engines.node` from
-`>=22` to `>=24`, and 10.0.1 keeps that floor; development and CI for this
+`>=22` to `>=24`, and 10.1.0 keeps that floor; development and CI for this
 example use Node.js 26.13.1.
 
 Install Node.js 26.13.1 and pnpm 12.26.0 with [mise](https://mise.jdx.dev/):

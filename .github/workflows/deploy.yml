@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
 
-# Cancel stale PR runs, but never a push-to-main run — it may be mid-`wrangler
+# Cancel stale PR runs, but never a push-to-main run — it may be mid-`cf
 # deploy`, and aborting that must not happen.
 concurrency:
   group: deploy-${{ github.ref }}
